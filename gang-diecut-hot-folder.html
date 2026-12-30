@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die-Cut Ganging Hot Folder</title>
+<meta name="description" content="An AI automation project built with Claude Code: a hot folder that gangs die-cut files for the router.">
+<link rel="icon" href="images/rwlogo-AMq1K8DyrwSEwkeR.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+
+.band{padding:72px 6%}
+.in{max-width:1056px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.h2{font-weight:800;font-size:38px;line-height:1.15;margin:0;text-align:center}
+.h3{font-weight:700;font-size:20px;line-height:1.3;margin:0}
+.p{margin:0;font-size:17px;line-height:1.6}
+.mid{text-align:center;max-width:760px;align-self:center}
+.cs-card{background:#fff;color:#1d1d1f;border:1px solid #e3e1e8;border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;white-space:pre-wrap;margin:0;background:#1c1a19;color:#eeeaf2;padding:20px;border-radius:6px}
+.cap{margin:0;font-size:13px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.num{font-weight:800;font-size:28px;line-height:1;color:#7634bf}
+td,th{border-bottom:1px solid #e3e1e8;padding:10px 16px;text-align:left;font-size:16px}
+
+.band{position:relative;overflow:hidden}
+.in{position:relative;z-index:1}
+
+.ghost{position:absolute;pointer-events:none;height:auto;transform:translate(-50%,-50%) rotate(var(--r));animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(-50%,calc(-50% - 10px)) rotate(calc(var(--r) - 2deg))}to{transform:translate(-50%,calc(-50% + 10px)) rotate(calc(var(--r) + 2deg))}}
+@media (prefers-reduced-motion:reduce){.ghost{animation:none}}
+
+.cs{font-weight:400;line-height:normal}
+@media(max-width:700px){.cs .band{padding:48px 20px!important}.cs h1{font-size:34px!important}.cs .h2{font-size:28px}.cs td,.cs th{padding:8px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="bar"><a href="index.html"><img src="images/rwlogo-m2W8ZNWVzNToWGnE.jpg" alt="Home"></a><nav><a href="store.html">Store</a><a href="contact.html">Contact</a><a href="blog-list.html">Blog</a><a href="resources.html">Resources</a></nav></header>
+
+<main class="cs" style="background: #fff; color: #1d1d1f; font-family: Rubik, sans-serif">
+<header class="band" style="background: #1c1a19; color: #fff; padding-top: 96px; padding-bottom: 96px"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-honey.png" style="left: 9%; top: 30%; width: 34%; --r: -18deg; opacity: 0.14; animation-delay: -0s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-scoops.png" style="left: 31%; top: 82%; width: 24%; --r: 22deg; opacity: 0.14; animation-delay: -4s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-burst.png" style="left: 62%; top: 14%; width: 30%; --r: 14deg; opacity: 0.14; animation-delay: -8s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-coffee.png" style="left: 90%; top: 52%; width: 30%; --r: -16deg; opacity: 0.14; animation-delay: -12s"><div class="in" style="align-items: center; text-align: center">
+<p style="margin: 0; font-size: 18px; font-weight: 800; letter-spacing: .1em; color: #c99bff">AI AUTOMATION PROJECT · BUILT WITH CLAUDE CODE</p>
+<h1 style="margin: 0; font-size: 58px; font-weight: 800; line-height: 1.08; max-width: 900px">A hot folder that gangs die-cut files for the router</h1>
+<p class="p" style="font-size: 20px; max-width: 760px">Drop PDFs into a folder and get back a print-ready sheet: pieces rotated and nested by their cutlines, router marks added, originals filed away. I built this automation with Claude Code: I described the job and tested the results, and the AI wrote the code.</p>
+<p class="p" style="font-weight: 500; color: #ffffff; border: 1px solid #ffffff; width: fit-content; margin-left: auto; margin-right: auto; padding: 10px 20px">Built with: Python, Shell, Claude, Hazel and a domain expert</p>
+</div></header>
+<section class="band" style="background: #ffffff; color: #1d1d1f"><div class="in">
+<h2 class="h2">The problem</h2>
+<p class="p mid">Die-cut pieces come in odd shapes and sizes. Fitting them onto a board by hand means turning and shuffling each one, holding a safe gap between cutlines, placing registration marks and checking that nothing was scaled or recolored along the way.</p>
+</div></section>
+<section class="band" style="background: #f4eefb; color: #1d1d1f"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-farm.png" style="left: 10%; top: 45%; width: 32%; --r: -20deg; opacity: 0.09; animation-delay: -0s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-cheese.png" style="left: 90%; top: 30%; width: 32%; --r: 14deg; opacity: 0.09; animation-delay: -4s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-pine.png" style="left: 55%; top: 82%; width: 24%; --r: 18deg; opacity: 0.09; animation-delay: -8s"><div class="in">
+<h2 class="h2">Built with AI</h2>
+<p class="p mid">The tool was built through conversation with Claude Code. I brought the print production rules, Claude turned them into working code, and real results drove each revision.</p>
+<div class="row">
+<div class="cs-card" style="flex: 1 1 300px; border-top: 6px solid #7634bf"><h3 class="h3">What I directed</h3><p class="p">Cutline spacing, router mark placement, the folder workflow, what happens when a file fails, and no changes to color or scale.</p></div>
+<div class="cs-card" style="flex: 1 1 300px; border-top: 6px solid #7634bf"><h3 class="h3">What Claude did</h3><p class="p">Wrote the Python nesting script and shell script, set up the folders, and ran timing tests on search length.</p></div>
+<div class="cs-card" style="flex: 1 1 300px; border-top: 6px solid #7634bf"><h3 class="h3">How it improved</h3><p class="p">I checked the output and pushed back: spacing that looked too tight, and layouts that left room on the sheet.</p></div>
+</div>
+<p class="p mid">AI was used to build it. The hot folder itself runs as ordinary scripts on the Mac.</p>
+</div></section>
+<section class="band" style="background: #7634bf; color: #fff"><div class="in">
+<h2 class="h2">The workflow</h2>
+<div class="row">
+<div class="cs-card" style="flex: 1 1 200px"><span class="num">1</span><h3 class="h3">Drop</h3><p class="p">PDFs go into the watched folder.</p></div>
+<div class="cs-card" style="flex: 1 1 200px"><span class="num">2</span><h3 class="h3">Hazel fires</h3><p class="p">A rule runs a shell script. It waits until the folder has been quiet for 20 seconds.</p></div>
+<div class="cs-card" style="flex: 1 1 200px"><span class="num">3</span><h3 class="h3">Nest</h3><p class="p">A Python script reads the cutlines and searches for a tight layout.</p></div>
+<div class="cs-card" style="flex: 1 1 200px"><span class="num">4</span><h3 class="h3">File</h3><p class="p">The ganged PDF is saved, then originals move out and you get a notification.</p></div>
+</div>
+<pre class="mono">Router Jobs/
+├── .gang-diecut/    the scripts (hidden)
+├── Drop PDFs/       watched folder: holds only the current ganged PDF
+├── processed/       originals and reports
+└── failed/          files that could not be ganged, with why.txt</pre>
+<p class="p mid">Files added later join the same gang until the PDF is taken out of the folder. A failed file never changes the gang, and a second rule can send an email and a notification.</p>
+</div></section>
+<section class="band" style="background: #ffffff; color: #1d1d1f"><div class="in">
+<h2 class="h2">A sample run</h2>
+<h3 class="h3" style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><svg role="img" aria-label="In:" viewBox="0 0 160 110" width="160" height="110" style="transform: rotate(-6deg); font-family: Rubik, sans-serif; font-weight: 800; font-size: 76px"><g text-anchor="middle" stroke-linejoin="round" stroke-linecap="round"><text x="80" y="82" fill="none" stroke="#ec008c" stroke-width="26" stroke-dasharray="6 7">IN</text><text x="80" y="82" fill="#fff" stroke="#fff" stroke-width="20">IN</text><text x="85" y="87" fill="#1c1a19">IN</text><text x="80" y="82" fill="#7634bf">IN</text></g></svg><span>ten die-cut pieces, plus one file with no cutline</span></h3>
+<img src="images/gang-inputs.png" alt="Ten made-up die-cut signs: honey badge, farm stand arch, starburst, arrow, ice cream cone, open sign, price tag, coffee cup, pine tree and speech bubble" style="width: 100%; height: auto">
+<div class="row" style="gap: 32px; align-items: flex-start">
+<figure style="margin: 0; flex: 1 1 440px; display: flex; flex-direction: column; gap: 10px">
+<img src="images/gang-sheet.png" alt="Ganged 48 by 96 inch sheet with the ten signs turned and nested together, router dots around them" style="width: 100%; height: auto; border: 1px solid #b9bbc2; box-sizing: border-box">
+<figcaption class="cap" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><svg role="img" aria-label="Out:" viewBox="0 0 200 110" width="116" height="64" style="transform: rotate(-5deg); font-family: Rubik, sans-serif; font-weight: 800; font-size: 76px"><g text-anchor="middle" stroke-linejoin="round" stroke-linecap="round"><text x="100" y="82" fill="none" stroke="#ec008c" stroke-width="26" stroke-dasharray="6 7">OUT</text><text x="100" y="82" fill="#fff" stroke="#fff" stroke-width="20">OUT</text><text x="105" y="87" fill="#1c1a19">OUT</text><text x="100" y="82" fill="#297029">OUT</text></g></svg><span>the actual ganged PDF, 48 × 96 in.</span></figcaption>
+</figure>
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 16px">
+<div class="cs-card" style="border-top: 6px solid #7634bf"><h3 class="h3">Result</h3><p class="p">10 pieces on 1 sheet, 64% full. Cutlines 0.500 in apart at their closest. 13 router dots, fitted to the pieces.</p></div>
+<pre class="mono">Drop PDFs_gang_48x96: 10 pieces on 1 sheet
+
+CHECK THESE:
+  11_banner_no_cutline.pdf:
+  no cutline found, left out
+
+10_cheese_bubble  23 x 19 in, turned 180
+04_fresh_arrow    30 x 13 in
+09_pine_tree      turned 120
+02_farm_stand     turned 270
+...
+[spot color CutContour]</pre>
+<p class="cap">Excerpt from the run report, shortened.</p>
+<pre class="mono">failed/why.txt
+  11_banner_no_cutline.pdf:
+  no cutline found, left out</pre>
+</div>
+</div>
+</div></section>
+<section class="band" style="background: #297029; color: #fff"><div class="in">
+<h2 class="h2">Rules it follows</h2>
+<div class="row">
+<div class="cs-card" style="flex: 1 1 400px"><h3 class="h3">Finds the cutline</h3><p class="p">By spot color name first, then layer name, then a 100% magenta stroke.</p></div>
+<div class="cs-card" style="flex: 1 1 400px"><h3 class="h3">Holds the spacing</h3><p class="p">.5 in between cutlines, .25 in inside the router marks. A full sheet starts a new one.</p></div>
+<div class="cs-card" style="flex: 1 1 400px"><h3 class="h3">Places the marks</h3><p class="p">1/4 in 100K dots with a 0,0 pair. Sheet corners at 80% full or more, otherwise fitted to the pieces.</p></div>
+<div class="cs-card" style="flex: 1 1 400px"><h3 class="h3">Leaves art alone</h3><p class="p">Pieces are only moved and turned. No scaling or color conversion; a test job was checked and matched its originals.</p></div>
+</div>
+</div></section>
+<section class="band" style="background: #ffffff; color: #1d1d1f"><div class="in">
+<h2 class="h2">Methods: how to fit odd shapes</h2>
+<p class="p mid">There is no practical way to prove a layout of irregular shapes is the best possible, so software searches and keeps the best it has found.</p>
+<div class="row">
+<div class="cs-card" style="flex: 1 1 300px; border-top: 6px solid #7634bf"><h3 class="h3">Used: place, then rework</h3><p class="p">Try many angles and drop each piece into the tightest open spot. Then lift a few neighbors and refit them, keeping changes that are no worse. Several independent searches run across all processor cores.</p></div>
+<div class="cs-card" style="flex: 1 1 300px; border-top: 6px solid #c9c5cf"><h3 class="h3">Not yet tested: overlap, then separate</h3><p class="p">The approach of sparrow, an open-source nesting engine written in Rust. It lets pieces overlap for a moment and pushes them apart. It is a candidate for a side-by-side test.</p></div>
+</div>
+<p class="p mid">Existing engines were not compared before building. The tool was written in Python first, and improved from real results.</p>
+</div></section>
+<section class="band" style="background: #132f63; color: #fff"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-arrow.png" style="left: 16%; top: 30%; width: 42%; --r: -22deg; opacity: 0.12; animation-delay: -0s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-honey.png" style="left: 85%; top: 28%; width: 34%; --r: 16deg; opacity: 0.12; animation-delay: -4s"><img class="ghost" alt="" aria-hidden="true" src="images/gang-art-coffee.png" style="left: 48%; top: 80%; width: 28%; --r: 14deg; opacity: 0.12; animation-delay: -8s"><div class="in">
+<h2 class="h2">Tuning: how long should it search?</h2>
+<p class="p mid">A nine-piece test job was run repeatedly to see where extra time stops paying off. The target: ignore gains under 5%.</p>
+<div style="overflow-x: auto; background: #fff; color: #1d1d1f; border-radius: 6px"><table style="width: 100%; border-collapse: collapse">
+<thead><tr><th scope="col">Search time</th><th scope="col">Board length used</th><th scope="col">Saved by running up to 10 min</th></tr></thead>
+<tbody>
+<tr><td>30 sec</td><td>68.3 in</td><td>4.8%</td></tr>
+<tr><td>60 sec</td><td>67.6 in</td><td>3.8%</td></tr>
+<tr><td>90 sec</td><td>66.3 in</td><td>2.0%</td></tr>
+<tr style="background: #efe4fa; font-weight: 600"><td>2 min (chosen)</td><td>65.9 in</td><td>1.3%</td></tr>
+<tr><td>4 min</td><td>65.2 in</td><td>0.2%</td></tr>
+<tr><td>5 to 10 min</td><td>65.0 in</td><td>none</td></tr>
+</tbody>
+</table></div>
+<p class="cap" style="text-align: center">One job, best of several test searches, run on a different computer from the production Mac. Other jobs may behave differently.</p>
+</div></section>
+<section class="band" style="background: #ffffff; color: #1d1d1f"><div class="in">
+<h2 class="h2">What I would explore next</h2>
+<div class="row">
+<div class="cs-card" style="flex: 1 1 300px"><h3 class="h3">Test sparrow</h3><p class="p">Run the same job through it and compare board length.</p></div>
+<div class="cs-card" style="flex: 1 1 300px"><h3 class="h3">Remember good layouts</h3><p class="p">The script does not learn yet. Saved layouts could give repeat jobs a better starting point.</p></div>
+<div class="cs-card" style="flex: 1 1 300px"><h3 class="h3">Overnight runs</h3><p class="p">Collect the day's files and search longer once, when nobody is waiting.</p></div>
+</div>
+</div></section>
+</main>
+<section style="--bh:162;--mbh:555;background-color:rgb(255, 255, 255)"><div class="canvas"><div class="el social" style="--t:80;--l:1058;--w:124;--h:20;--mt:199;--ml:0;--mw:108;--mh:20;--r:0;--mr:0;z-index:1"><a href="https://www.linkedin.com/in/resprague/" target="_blank" rel="noopener" aria-label="linkedin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.20156 21H1.84688V6.97969H6.20156V21ZM4.02187 5.06719C2.62969 5.06719 1.5 3.91406 1.5 2.52187C1.5 1.85303 1.7657 1.21158 2.23864 0.73864C2.71158 0.265697 3.35303 0 4.02187 0C4.69072 0 5.33217 0.265697 5.80511 0.73864C6.27805 1.21158 6.54375 1.85303 6.54375 2.52187C6.54375 3.91406 5.41406 5.06719 4.02187 5.06719ZM22.4953 21H18.15V14.175C18.15 12.5484 18.1172 10.4625 15.8859 10.4625C13.6219 10.4625 13.275 12.2297 13.275 14.0578V21H8.925V6.97969H13.1016V8.89219H13.1625C13.7438 7.79062 15.1641 6.62812 17.2828 6.62812C21.6891 6.62812 22.5 9.52969 22.5 13.2984V21H22.4953Z" fill="currentColor"></path>
+</svg>
+</a><a href="https://www.instagram.com/rwright402/" target="_blank" rel="noopener" aria-label="instagram"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.0027 5.84808C8.59743 5.84808 5.85075 8.59477 5.85075 12C5.85075 15.4053 8.59743 18.1519 12.0027 18.1519C15.4079 18.1519 18.1546 15.4053 18.1546 12C18.1546 8.59477 15.4079 5.84808 12.0027 5.84808ZM12.0027 15.9996C9.80212 15.9996 8.00312 14.2059 8.00312 12C8.00312 9.7941 9.79677 8.00046 12.0027 8.00046C14.2086 8.00046 16.0022 9.7941 16.0022 12C16.0022 14.2059 14.2032 15.9996 12.0027 15.9996ZM19.8412 5.59644C19.8412 6.39421 19.1987 7.03135 18.4062 7.03135C17.6085 7.03135 16.9713 6.38885 16.9713 5.59644C16.9713 4.80402 17.6138 4.16153 18.4062 4.16153C19.1987 4.16153 19.8412 4.80402 19.8412 5.59644ZM23.9157 7.05277C23.8247 5.13063 23.3856 3.42801 21.9775 2.02522C20.5747 0.622429 18.8721 0.183388 16.9499 0.0870135C14.9689 -0.0254238 9.03112 -0.0254238 7.05008 0.0870135C5.1333 0.178034 3.43068 0.617075 2.02253 2.01986C0.614389 3.42265 0.180703 5.12527 0.0843279 7.04742C-0.0281093 9.02845 -0.0281093 14.9662 0.0843279 16.9472C0.175349 18.8694 0.614389 20.572 2.02253 21.9748C3.43068 23.3776 5.12794 23.8166 7.05008 23.913C9.03112 24.0254 14.9689 24.0254 16.9499 23.913C18.8721 23.822 20.5747 23.3829 21.9775 21.9748C23.3803 20.572 23.8193 18.8694 23.9157 16.9472C24.0281 14.9662 24.0281 9.03381 23.9157 7.05277ZM21.3564 19.0728C20.9388 20.1223 20.1303 20.9307 19.0755 21.3537C17.496 21.9802 13.7481 21.8356 12.0027 21.8356C10.2572 21.8356 6.50396 21.9748 4.92984 21.3537C3.88042 20.9361 3.07195 20.1276 2.64897 19.0728C2.02253 17.4934 2.16709 13.7455 2.16709 12C2.16709 10.2546 2.02789 6.50129 2.64897 4.92717C3.06659 3.87776 3.87507 3.06928 4.92984 2.6463C6.50931 2.01986 10.2572 2.16443 12.0027 2.16443C13.7481 2.16443 17.5014 2.02522 19.0755 2.6463C20.1249 3.06392 20.9334 3.8724 21.3564 4.92717C21.9828 6.50665 21.8383 10.2546 21.8383 12C21.8383 13.7455 21.9828 17.4987 21.3564 19.0728Z" fill="currentColor"></path>
+</svg>
+</a></div><div class="el pic" style="--t:49;--l:57;--w:137;--h:62;--mt:235;--ml:0;--mw:328;--mh:320;--r:0;--mr:0;z-index:2"><img src="images/rwlogo-m2W8ZNWVzNToWGnE.jpg" alt="" loading="lazy"></div></div></section>
+<script src="site.js"></script>
+</body>
+</html>
