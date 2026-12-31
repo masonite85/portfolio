@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile Readout</title>
+<meta name="description" content="Read the ICC profile embedded in a JPEG, PNG, TIFF or PSD file, right in your browser.">
+<link rel="icon" href="images/rwlogo-AMq1K8DyrwSEwkeR.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root{
+    --paper: #f6f4f9;
+    --surface: #ffffff;
+    --surface-sunken: #dfe5e7;
+    --ink: #171b1e;
+    --ink-soft: #545e63;
+    --ink-faint: #838d91;
+    --rule: #ccd4d7;
+    --accent: #7634bf;
+    --accent-soft: #efe5fb;
+    --accent-ink: #54218c;
+    --lut: #a3175e;
+    --lut-soft: #f7dfec;
+    --lut-ink: #7d1149;
+    --caution: #93630f;
+    --caution-soft: #f5ead2;
+    --caution-ink: #6a480b;
+    --warn: #c33c2e;
+    --warn-soft: #f8ded9;
+    --good: #1f7a44;
+    --good-soft: #dcf0e2;
+    --good-ink: #155830;
+    --focus: #7634bf;
+    --shadow: 0 1px 2px rgba(15,22,26,0.07), 0 6px 22px -8px rgba(15,22,26,0.20);
+  }
+  *{ box-sizing:border-box; }
+  .tool{ background:var(--paper); color:var(--ink); padding:36px 20px 56px; }
+  .wrap{ max-width: 760px; margin: 0 auto; }
+
+
+  /* ---------- Header ---------- */
+  
+  .kicker{
+    font-size:11px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase;
+    color: var(--ink-soft); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Rubik', sans-serif;
+    font-weight:800;
+    font-size: clamp(30px, 5vw, 40px);
+    line-height:1.05;
+    margin: 0 0 10px 0;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  .dek{
+    font-size:15px; line-height:1.55; color: var(--ink-soft);
+    max-width: 62ch; margin:0;
+  }
+  .dek strong{ color: var(--ink); font-weight:600; }
+
+  /* ---------- Drop zone ---------- */
+  .dropzone{
+    margin-top: 26px;
+    border: 2px dashed var(--rule);
+    border-radius: 10px;
+    background: var(--surface-sunken);
+    padding: 34px 24px;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    gap: 10px;
+    cursor:pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover{ border-color: var(--ink-faint); }
+  .dropzone.drag{ border-color: var(--accent); background: var(--accent-soft); }
+  .dropzone:focus-visible{ outline: 2.5px solid var(--focus); outline-offset: 3px; }
+  .dz-icon{ width:38px; height:38px; color: var(--ink-faint); }
+  .dropzone.drag .dz-icon{ color: var(--accent); }
+  .dz-label{ font-weight:600; font-size:16.5px; }
+  .dz-sub{ font-size:12px; color: var(--ink-soft); }
+  .dz-formats{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
+    color: var(--ink-faint); margin-top:2px;
+  }
+  input[type=file]{ display:none; }
+
+  .privacy-note{
+    display:flex; align-items:center; gap:7px;
+    font-size:11.5px; color: var(--ink-faint); margin-top:12px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .privacy-note svg{ width:13px; height:13px; flex:none; }
+
+  /* ---------- Results header row ---------- */
+  .results-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin: 34px 0 12px 0;
+  }
+  .results-head h2{
+    font-family:'Rubik',sans-serif;
+    font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em;
+    color: var(--ink-soft); margin:0;
+  }
+  .clear-btn{
+    font-family:'Rubik',sans-serif; font-size:12.5px; font-weight:600;
+    color: var(--ink-soft); background:none; border:none; cursor:pointer; padding:4px 2px;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .clear-btn:hover{ color: var(--warn); }
+
+  .gracol-control{
+    display:flex; align-items:flex-start; gap:10px;
+    margin: -2px 0 18px 0;
+  }
+  .toggle{ display:flex; align-items:center; gap:9px; cursor:pointer; }
+  .toggle input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .toggle-track{
+    width:34px; height:19px; border-radius:999px; background: var(--rule);
+    position:relative; flex:none; transition: background .15s ease;
+  }
+  .toggle-thumb{
+    position:absolute; top:2px; left:2px; width:15px; height:15px; border-radius:50%;
+    background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    transition: transform .15s ease;
+  }
+  .toggle input:checked + .toggle-track{ background: var(--good); }
+  .toggle input:checked + .toggle-track .toggle-thumb{ transform: translateX(15px); }
+  .toggle input:focus-visible + .toggle-track{ outline: 2.5px solid var(--focus); outline-offset: 2px; }
+  .toggle-label{ font-size:13px; font-weight:600; }
+  .gracol-caveat{
+    font-size:11px; color: var(--ink-faint); margin: 3px 0 0 43px; max-width:52ch; line-height:1.5;
+  }
+
+  /* ---------- Script panel ---------- */
+  .script-panel{
+    border: 1px solid var(--rule); border-radius: 8px; background: var(--surface);
+    margin: 0 0 22px 0; box-shadow: var(--shadow);
+  }
+  .script-panel summary{
+    cursor:pointer; list-style:none; user-select:none;
+    display:flex; align-items:center; gap:9px; padding: 13px 16px;
+    font-weight:600; font-size:14px;
+  }
+  .script-panel summary::-webkit-details-marker{ display:none; }
+  .script-panel summary .chev{ font-size:11px; color: var(--ink-faint); transition: transform .15s ease; }
+  .script-panel[open] summary .chev{ transform: rotate(90deg); }
+  .script-panel summary .ps-icon{
+    width:20px; height:20px; border-radius:4px; background: var(--accent-soft); color: var(--accent-ink);
+    display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; flex:none;
+  }
+  .script-panel-body{ padding: 0 16px 16px; }
+  .script-panel-desc{ font-size:12.5px; color: var(--ink-soft); line-height:1.55; margin: 0 0 12px 0; }
+  .script-panel-desc code{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; background: var(--surface-sunken); padding:1px 4px; border-radius:3px; }
+  .script-box{ position:relative; }
+  .script-textarea{
+    width:100%; height:220px; resize:vertical;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; line-height:1.6;
+    background: var(--surface-sunken); color: var(--ink); border:1px solid var(--rule); border-radius:6px;
+    padding: 12px 13px; white-space:pre; overflow:auto; box-sizing:border-box;
+  }
+  .script-actions{ display:flex; align-items:center; gap:12px; margin-top:10px; }
+  .copy-btn{
+    font-family:'Rubik',sans-serif; font-size:12.5px; font-weight:700;
+    background: var(--accent); color: #fff; border:none; border-radius:6px;
+    padding: 8px 14px; cursor:pointer;
+  }
+  .copy-btn:hover{ filter: brightness(1.08); }
+  .copy-btn.copied{ background: var(--good); }
+  .script-steps{ font-size:11.5px; color: var(--ink-faint); margin:0; }
+
+  .use-script-link{
+    background:none; border:none; padding:0; margin-top:2px;
+    font-family:'Rubik',sans-serif; font-size:11.5px; font-weight:700;
+    color: inherit; text-decoration: underline; text-underline-offset:2px; cursor:pointer;
+    display:block;
+  }
+
+  #results{ display:flex; flex-direction:column; gap:14px; }
+
+  /* ---------- Card ---------- */
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+    display:flex;
+  }
+  .card-stripe{ width:5px; flex:none; background: var(--ink-faint); }
+  .card-stripe.lut{ background: var(--lut); }
+  .card-stripe.matrix{ background: var(--accent); }
+  .card-stripe.warn{ background: var(--warn); }
+  .card-body{ flex:1; min-width:0; padding: 16px 18px 18px; }
+
+  .card-top{
+    display:flex; align-items:center; gap:10px; margin-bottom:12px;
+  }
+  .thumb{
+    width:36px; height:36px; border-radius:5px; object-fit:cover; flex:none;
+    border:1px solid var(--rule); background: var(--surface-sunken);
+  }
+  .thumb-placeholder{
+    width:36px; height:36px; border-radius:5px; flex:none;
+    border:1px solid var(--rule); background: var(--surface-sunken);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--ink-faint); font-family:'IBM Plex Mono',monospace; font-size:9.5px; font-weight:600;
+  }
+  .filename{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; color: var(--ink-soft);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;
+  }
+  .example-tag{
+    font-size:9.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    background: var(--accent-soft); color: var(--accent-ink);
+    padding: 2px 7px; border-radius: 4px; flex:none;
+  }
+  .remove-btn{
+    flex:none; background:none; border:none; cursor:pointer; color: var(--ink-faint);
+    font-size:16px; line-height:1; padding:2px 4px; border-radius:4px;
+  }
+  .remove-btn:hover{ color: var(--warn); background: var(--warn-soft); }
+
+  .readout-name{
+    font-weight:600; font-size:20px; line-height:1.25; margin: 0 0 12px 0;
+    text-wrap: balance;
+  }
+  .readout-name.untagged{ color: var(--ink-soft); font-style:italic; font-weight:500; font-size:17px; }
+
+  .gracol-banner{
+    display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+    padding:8px 11px; border-radius:6px; font-size:12.5px; line-height:1.5; margin-bottom:12px;
+  }
+  .gracol-banner.pass{ background: var(--good-soft); color: var(--good-ink); }
+  .gracol-banner.fail{ background: var(--warn-soft); color: var(--warn); }
+  .gracol-banner.caution{ background: var(--caution-soft); color: var(--caution-ink); }
+  .gb-icon{ font-weight:800; flex:none; }
+  .gb-label{ font-weight:700; text-transform:uppercase; letter-spacing:0.05em; font-size:10.5px; flex:none; }
+  .gb-msg{ opacity:0.92; }
+  body:not(.gracol-on) .gracol-banner{ display:none; }
+
+  .meta-grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr));
+    gap: 10px 18px; margin-bottom: 14px;
+  }
+  .meta-item .meta-label{
+    font-size:10px; font-weight:600; letter-spacing:0.09em; text-transform:uppercase;
+    color: var(--ink-faint); margin-bottom:3px;
+  }
+  .meta-item .meta-value{
+    font-family:'IBM Plex Mono', monospace; font-size:13px; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-item .meta-value .sig{
+    color: var(--ink-faint); font-size:11px;
+  }
+
+  .badge-row{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom: 10px; }
+  .structure-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .structure-badge.lut{ background: var(--lut-soft); color: var(--lut-ink); }
+  .structure-badge.matrix{ background: var(--accent-soft); color: var(--accent-ink); }
+  .structure-badge.warn{ background: var(--warn-soft); color: var(--warn); }
+  .structure-note{ font-size:12.5px; color: var(--ink-soft); }
+
+  details.tags{ margin-top: 4px; }
+  details.tags summary{
+    cursor:pointer; font-size:12px; font-weight:600; color: var(--ink-soft);
+    list-style:none; display:flex; align-items:center; gap:5px; user-select:none;
+  }
+  details.tags summary::-webkit-details-marker{ display:none; }
+  details.tags summary .chev{ transition: transform .15s ease; font-size:10px; }
+  details.tags[open] summary .chev{ transform: rotate(90deg); }
+  .tag-chips{
+    display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;
+  }
+  .tag-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+    background: var(--surface-sunken); color: var(--ink-soft);
+    border: 1px solid var(--rule); border-radius:4px; padding: 3px 6px;
+  }
+  .tag-chip.hi{ background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+  .tag-chip.hi-lut{ background: var(--lut-soft); color: var(--lut-ink); border-color: transparent; }
+
+  .error-text{ font-size:13px; color: var(--ink-soft); }
+
+  .foot{
+    margin-top: 40px; padding-top:16px; border-top:1px solid var(--rule);
+    font-size:11.5px; color: var(--ink-faint); font-family:'IBM Plex Mono', monospace;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+
+  .th{background:#7634bf;color:#fff;padding:44px 20px}.th .wrap h1{font-size:clamp(32px,5vw,48px);font-weight:700;line-height:1.1;margin:14px 0 12px}
+  .th p{font-size:16px;line-height:1.6;max-width:62ch}.th strong{font-weight:500}.th a{color:#fff;font-size:14px}
+  .card{max-width:none;margin:0;display:flex;text-align:left}.card img.thumb{width:36px;margin:0}
+  .dropzone{margin-top:0}
+</style>
+</head>
+<body class="gracol-on">
+<header class="bar"><a href="index.html"><img src="images/rwlogo-m2W8ZNWVzNToWGnE.jpg" alt="Home"></a><nav><a href="contact.html">Contact</a><a href="blog-list.html">Blog</a><a href="resources.html">Resources</a></nav></header>
+<div class="th"><div class="wrap"><a href="resources.html#tools">&larr; Back to Tools</a><h1>Profile Readout</h1><p>Drop in an image and this reads the <strong>embedded ICC profile</strong> straight out of the file — its name, device class, and whether it's built as a <strong>LUT</strong> (tables) or a <strong>matrix/TRC</strong> (RGB working-space) profile.</p></div></div>
+<main class="tool">
+<div class="wrap">
+
+  
+
+  <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop images here or click to browse">
+    <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"></rect><circle cx="8.5" cy="9" r="1.6"></circle><path d="M21 16.5l-5.2-5.2a2 2 0 0 0-2.8 0L4 20.5"></path></svg>
+    <div class="dz-label">Drop images here</div>
+    <div class="dz-sub">or click to browse</div>
+    <div class="dz-formats">JPEG · PNG · TIFF · PSD</div>
+  </div>
+  <div class="privacy-note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5v6c0 5-3.4 8.7-8 10.5-4.6-1.8-8-5.5-8-10.5v-6L12 2z"></path></svg>
+    Everything happens right here in the browser — files are read locally and never uploaded anywhere.
+  </div>
+  <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.tif,.tiff,.psd,.heic,.heif" multiple>
+
+  <div class="results-head">
+    <h2>Readouts</h2>
+    <button class="clear-btn" id="clearBtn" type="button">Clear all</button>
+  </div>
+  <div class="gracol-control">
+    <div>
+      <label class="toggle">
+        <input type="checkbox" id="gracolToggle" checked>
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">Flag anything that isn't GRACoL2013</span>
+      </label>
+      <div class="gracol-caveat">Checks the embedded profile's color space, LUT structure, device class, and dataset name against GRACoL2013. It can't verify G7 gray balance or press calibration — those live on the press, not in a placed image's tag table.</div>
+    </div>
+  </div>
+
+  <details class="script-panel" id="scriptPanel">
+    <summary><span class="ps-icon">Ps</span> Photoshop conversion script <span class="chev">&#9656;</span></summary>
+    <div class="script-panel-body">
+      <p class="script-panel-desc">Converts a file to GRACoL2013 using Photoshop's own color engine — a real <code>Convert to Profile</code>, not a relabel. Requires the GRACoL2013 profile installed on this Mac; check <code>DEST_PROFILE</code> at the top of the script matches its exact name in Photoshop's profile picker before running.</p>
+      <div class="script-box">
+        <textarea class="script-textarea" id="scriptText" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="script-actions">
+        <button class="copy-btn" id="copyScriptBtn" type="button">Copy script</button>
+        <p class="script-steps">Paste into a text editor, save as <code>convert-to-gracol.jsx</code>, then in Photoshop: File &rarr; Scripts &rarr; Browse&hellip; (or drag the file onto Photoshop's Dock icon).</p>
+      </div>
+    </div>
+  </details>
+
+  <div id="results"></div>
+
+  <div class="foot">
+    <span>Reads ICC.1 tag tables directly — no image is sent anywhere.</span>
+  </div>
+
+</div>
+
+</main>
+<script>
+// ============ ICC parsing (embedded profile extraction + tag parsing) ============
+
+function bytesToAscii(u8, start, len) {
+  let s = '';
+  for (let i = 0; i < len; i++) s += String.fromCharCode(u8[start + i]);
+  return s;
+}
+
+async function extractFromJPEG(buf) {
+  const dv = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+  let offset = 2;
+  const chunks = [];
+  while (offset < u8.length - 1) {
+    if (u8[offset] !== 0xff) { offset++; continue; }
+    const marker = u8[offset + 1];
+    offset += 2;
+    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    if (marker === 0xd9) break;
+    if (offset + 2 > u8.length) break;
+    const segLen = dv.getUint16(offset, false);
+    const segStart = offset + 2;
+    const segDataLen = segLen - 2;
+    if (marker === 0xe2) {
+      const idStr = bytesToAscii(u8, segStart, Math.min(12, segDataLen));
+      if (idStr === 'ICC_PROFILE\0') {
+        const seq = u8[segStart + 12];
+        const chunkData = u8.slice(segStart + 14, segStart + segDataLen);
+        chunks.push({ seq, data: chunkData });
+      }
+    }
+    if (marker === 0xda) break;
+    offset = segStart + segDataLen;
+  }
+  if (chunks.length === 0) return null;
+  chunks.sort((a, b) => a.seq - b.seq);
+  const totalLen = chunks.reduce((s, c) => s + c.data.length, 0);
+  const out = new Uint8Array(totalLen);
+  let p = 0;
+  for (const c of chunks) { out.set(c.data, p); p += c.data.length; }
+  return out.buffer;
+}
+
+async function extractFromPNG(buf) {
+  const dv = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+  let offset = 8;
+  while (offset < u8.length) {
+    const len = dv.getUint32(offset, false);
+    const type = bytesToAscii(u8, offset + 4, 4);
+    const dataStart = offset + 8;
+    if (type === 'iCCP') {
+      let nameEnd = dataStart;
+      while (u8[nameEnd] !== 0 && nameEnd < dataStart + 80) nameEnd++;
+      const compStart = nameEnd + 2;
+      const compLen = len - (compStart - dataStart);
+      const compressed = buf.slice(compStart, compStart + compLen);
+      if (typeof DecompressionStream === 'undefined') throw new Error('unsupported');
+      const ds = new DecompressionStream('deflate');
+      const stream = new Blob([compressed]).stream().pipeThrough(ds);
+      return await new Response(stream).arrayBuffer();
+    }
+    if (type === 'IDAT' || type === 'IEND') break;
+    offset = dataStart + len + 4;
+  }
+  return null;
+}
+
+function extractFromTIFF(buf) {
+  const u8 = new Uint8Array(buf);
+  const little = bytesToAscii(u8, 0, 2) === 'II';
+  const dv = new DataView(buf);
+  const ifdOffset = dv.getUint32(4, little);
+  const numEntries = dv.getUint16(ifdOffset, little);
+  const TYPE_SIZES = { 1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8 };
+  for (let i = 0; i < numEntries; i++) {
+    const entryOff = ifdOffset + 2 + i * 12;
+    const tag = dv.getUint16(entryOff, little);
+    if (tag === 34675) {
+      const type = dv.getUint16(entryOff + 2, little);
+      const count = dv.getUint32(entryOff + 4, little);
+      const unitSize = TYPE_SIZES[type] || 1;
+      const totalSize = unitSize * count;
+      const dataOffset = totalSize <= 4 ? entryOff + 8 : dv.getUint32(entryOff + 8, little);
+      return buf.slice(dataOffset, dataOffset + totalSize);
+    }
+  }
+  return null;
+}
+
+function extractFromPSD(buf) {
+  const dv = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+  let offset = 26;
+  const colorModeDataLen = dv.getUint32(offset, false);
+  offset += 4 + colorModeDataLen;
+  const resourcesLen = dv.getUint32(offset, false);
+  const resourcesEnd = offset + 4 + resourcesLen;
+  offset += 4;
+  while (offset < resourcesEnd) {
+    const resId = dv.getUint16(offset + 4, false);
+    let p = offset + 6;
+    const nameLen = u8[p];
+    let nameTotal = 1 + nameLen;
+    if (nameTotal % 2 !== 0) nameTotal += 1;
+    p += nameTotal;
+    const dataSize = dv.getUint32(p, false);
+    p += 4;
+    if (resId === 1039) return buf.slice(p, p + dataSize);
+    let paddedSize = dataSize;
+    if (paddedSize % 2 !== 0) paddedSize += 1;
+    offset = p + paddedSize;
+  }
+  return null;
+}
+
+async function extractEmbeddedProfile(buf) {
+  const u8 = new Uint8Array(buf);
+  if (u8[0] === 0xff && u8[1] === 0xd8) return { profile: await extractFromJPEG(buf), format: 'JPEG' };
+  if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4e && u8[3] === 0x47) return { profile: await extractFromPNG(buf), format: 'PNG' };
+  const to = bytesToAscii(u8, 0, 2);
+  if (to === 'II' || to === 'MM') return { profile: extractFromTIFF(buf), format: 'TIFF' };
+  if (bytesToAscii(u8, 0, 4) === '8BPS') return { profile: extractFromPSD(buf), format: 'PSD' };
+  if (bytesToAscii(u8, 4, 4) === 'ftyp') return { profile: null, format: 'HEIC/HEIF', unsupported: true };
+  return { profile: null, format: 'Unknown', unsupported: true };
+}
+
+function decodeMluc(dv, tagStart) {
+  const numRecords = dv.getUint32(tagStart + 8, false);
+  const recordSize = dv.getUint32(tagStart + 12, false);
+  if (numRecords === 0) return null;
+  let chosen = null;
+  for (let i = 0; i < numRecords; i++) {
+    const recOff = tagStart + 16 + i * recordSize;
+    const lang = String.fromCharCode(dv.getUint8(recOff), dv.getUint8(recOff + 1));
+    const country = String.fromCharCode(dv.getUint8(recOff + 2), dv.getUint8(recOff + 3));
+    const rec = { lang, country, len: dv.getUint32(recOff + 4, false), off: dv.getUint32(recOff + 8, false) };
+    if (!chosen) chosen = rec;
+    if (lang === 'en') { chosen = rec; if (country === 'US') break; }
+  }
+  const strStart = tagStart + chosen.off;
+  let out = '';
+  for (let i = 0; i < chosen.len; i += 2) out += String.fromCharCode(dv.getUint16(strStart + i, false));
+  return out.replace(/\0+$/, '').trim();
+}
+
+function decodeTextDescription(dv, u8, tagStart) {
+  const asciiCount = dv.getUint32(tagStart + 8, false);
+  let s = '';
+  for (let i = 0; i < asciiCount; i++) {
+    const c = u8[tagStart + 12 + i];
+    if (c === 0) break;
+    s += String.fromCharCode(c);
+  }
+  return s.trim();
+}
+
+const CLASS_NAMES = {
+  scnr: 'Input', mntr: 'Display', prtr: 'Output',
+  link: 'DeviceLink', spac: 'ColorSpace', abst: 'Abstract', nmcl: 'NamedColor'
+};
+
+function parseICCProfile(profileBuf) {
+  const dv = new DataView(profileBuf);
+  const u8 = new Uint8Array(profileBuf);
+  if (profileBuf.byteLength < 132) throw new Error('Too small to be a valid ICC profile');
+  const size = dv.getUint32(0, false);
+  const v = [u8[8], u8[9]];
+  const version = `${v[0]}.${v[1] >> 4}.${v[1] & 0x0f}`;
+  const deviceClass = bytesToAscii(u8, 12, 4).trim();
+  const colorSpace = bytesToAscii(u8, 16, 4).trim();
+  const pcs = bytesToAscii(u8, 20, 4).trim();
+  const tagCount = dv.getUint32(128, false);
+  const tags = [];
+  for (let i = 0; i < tagCount; i++) {
+    const entryOff = 132 + i * 12;
+    if (entryOff + 12 > profileBuf.byteLength) break;
+    tags.push({
+      sig: bytesToAscii(u8, entryOff, 4),
+      off: dv.getUint32(entryOff + 4, false),
+      size: dv.getUint32(entryOff + 8, false)
+    });
+  }
+  const tagSigs = new Set(tags.map(t => t.sig));
+
+  let name = null;
+  const descTag = tags.find(t => t.sig === 'desc');
+  if (descTag) {
+    const ttype = bytesToAscii(u8, descTag.off, 4);
+    try {
+      if (ttype === 'mluc') name = decodeMluc(dv, descTag.off);
+      else if (ttype === 'desc') name = decodeTextDescription(dv, u8, descTag.off);
+    } catch (e) {}
+  }
+
+  const lutTags = ['A2B0','A2B1','A2B2','B2A0','B2A1','B2A2'];
+  const matrixTags = ['rXYZ','gXYZ','bXYZ','rTRC','gTRC','bTRC'];
+  const hasLUT = lutTags.some(t => tagSigs.has(t));
+  const hasMatrix = matrixTags.some(t => tagSigs.has(t));
+  const hasGrayTRC = tagSigs.has('kTRC');
+
+  let structure, structureClass, structureNote;
+  if (hasLUT) {
+    structure = 'LUT-based';
+    structureClass = 'lut';
+    const n = lutTags.filter(t => tagSigs.has(t)).length;
+    structureNote = `Built from ${n} sampled table${n===1?'':'s'} — typical of CMYK/output profiles.`;
+  } else if (hasMatrix) {
+    structure = 'Matrix / TRC';
+    structureClass = 'matrix';
+    structureNote = '3×3 matrix + tone curves — typical of RGB working-space and display profiles.';
+  } else if (hasGrayTRC) {
+    structure = 'Gray TRC';
+    structureClass = 'matrix';
+    structureNote = 'Single tone curve for a grayscale device.';
+  } else {
+    structure = 'Unrecognized structure';
+    structureClass = 'warn';
+    structureNote = 'No standard LUT or matrix/TRC tags found in this profile.';
+  }
+
+  return {
+    name, size, version, deviceClass,
+    className: CLASS_NAMES[deviceClass] || 'Unknown',
+    colorSpace, pcs, structure, structureClass, structureNote,
+    tagList: tags.map(t => t.sig), lutTagsPresent: lutTags.filter(t=>tagSigs.has(t)),
+    matrixTagsPresent: matrixTags.filter(t=>tagSigs.has(t)),
+  };
+}
+
+function checkGracolWorkflow(info){
+  const desc = (info.name || '').toLowerCase();
+
+  if (info.colorSpace !== 'CMYK') {
+    const space = info.colorSpace || 'an unknown space';
+    return { status:'fail', label:'Not GRACoL2013',
+      message:`Tagged as ${escapeHtml(space)} — a GRACoL2013/G7 press expects CMYK. Convert before it goes to plate.` };
+  }
+  if (info.structureClass !== 'lut') {
+    return { status:'fail', label:'Not LUT-based',
+      message:`Tagged CMYK, but built as ${info.structure} rather than LUT tables — genuine output profiles are LUT-based. This one may be malformed or mistagged.` };
+  }
+  if (/gracol/.test(desc) && /2013/.test(desc)) {
+    if (info.deviceClass !== 'prtr') {
+      return { status:'caution', label:'Verify class',
+        message:`Named GRACoL2013 and CMYK, but this is a ${info.className} (${escapeHtml(info.deviceClass || '—')}) profile, not Output — worth confirming it wasn't mistagged.` };
+    }
+    return { status:'pass', label:'GRACoL2013',
+      message:'CMYK, LUT-based, Output class — matches the GRACoL2013 dataset.' };
+  }
+  if (/gracol/.test(desc)) {
+    return { status:'fail', label:'Not GRACoL2013',
+      message:'Named as GRACoL but not the 2013 dataset — likely legacy. Re-profile against GRACoL2013.' };
+  }
+  const fograMatch = desc.match(/fogra\s*-?\s*(\d{2,3})/);
+  if (fograMatch) {
+    return { status:'fail', label:'Not GRACoL2013',
+      message:`Tagged for FOGRA${fograMatch[1]} — a European/ISO dataset, not GRACoL2013. Convert before it goes to a GRACoL press.` };
+  }
+  const knownOthers = [
+    [/swop/, 'SWOP'],
+    [/u\.?s\.?\s*web\s*coated/, 'US Web Coated (SWOP)'],
+    [/iso\s*coated/, 'ISO Coated'],
+    [/japan\s*color/, 'Japan Color'],
+    [/uncoated/, 'an uncoated condition'],
+  ];
+  for (const [re, label] of knownOthers) {
+    if (re.test(desc)) {
+      return { status:'fail', label:'Not GRACoL2013',
+        message:`Tagged for ${label} — not GRACoL2013. Convert before it goes to a GRACoL press.` };
+    }
+  }
+  return { status:'caution', label:'Unverified',
+    message:"CMYK, but the profile name doesn't match a recognizable dataset — verify manually against your GRACoL2013 press profile." };
+}
+
+function gracolBannerHtml(check){
+  const icon = check.status === 'pass' ? '✓' : (check.status === 'fail' ? '⚠' : '?');
+  const needsFix = check.status === 'fail' || check.status === 'caution';
+  const fixLink = needsFix ? `<button class="use-script-link" onclick="openScriptPanel()" type="button">Use the conversion script &uarr;</button>` : '';
+  return `<div class="gracol-banner ${check.status}"><span class="gb-icon">${icon}</span><span class="gb-label">${check.label}</span><span class="gb-msg">${check.message}</span>${fixLink}</div>`;
+}
+
+function openScriptPanel(){
+  const panel = document.getElementById('scriptPanel');
+  panel.open = true;
+  panel.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ============ Photoshop conversion script ============
+
+const PS_SCRIPT = `// Convert to GRACoL2013 — batch color conversion script for Adobe Photoshop
+// Generated by Profile Readout
+//
+// WHAT THIS DOES
+// Converts open documents (or ones you pick) to GRACoL2013 using Photoshop's
+// own color engine (ACE) — a real Convert to Profile operation, not a relabel.
+// Saves each result as a NEW file next to the original (adds a suffix) so
+// nothing gets overwritten. Test on a copy first, as always.
+//
+// BEFORE YOU RUN THIS
+// Make sure the GRACoL2013 profile is installed on this machine:
+//   ~/Library/ColorSync/Profiles  or  /Library/ColorSync/Profiles
+//   (get it from idealliance.org or color.org if you don't have it)
+// Then open Edit > Convert to Profile in Photoshop and copy the EXACT name
+// it shows for the profile into DEST_PROFILE below — naming varies slightly
+// between installs and this has to match character-for-character.
+
+// ---------------- Settings ----------------
+var DEST_PROFILE = "Coated GRACoL 2013";        // <-- verify against your installed profile's exact name
+var INTENT       = Intent.RELATIVECOLORIMETRIC; // Intent.PERCEPTUAL for heavily saturated photography
+var USE_BPC      = true;                        // Black Point Compensation
+var USE_DITHER   = false;
+var SUFFIX       = "_GRACoL2013";                // appended to the filename of the converted copy
+
+// ---------------- Run ----------------
+function convertDoc(doc) {
+    try {
+        var beforeProfile = doc.colorProfileName;
+        doc.convertProfile(DEST_PROFILE, INTENT, USE_BPC, USE_DITHER);
+
+        var originalFile = doc.fullName;
+        var ext = originalFile.name.replace(/^.*\\./, "");
+        var baseName = originalFile.name.replace(/\\.[^.]+$/, "");
+        var newFile = new File(originalFile.parent.fsName + "/" + baseName + SUFFIX + "." + ext);
+
+        switch (ext.toLowerCase()) {
+            case "tif":
+            case "tiff":
+                var tiffOpts = new TiffSaveOptions();
+                tiffOpts.imageCompression = TIFFEncoding.TIFFLZW;
+                doc.saveAs(newFile, tiffOpts, true);
+                break;
+            case "jpg":
+            case "jpeg":
+                var jpgOpts = new JPEGSaveOptions();
+                jpgOpts.quality = 12;
+                doc.saveAs(newFile, jpgOpts, true);
+                break;
+            case "psd":
+                var psdOpts = new PhotoshopSaveOptions();
+                doc.saveAs(newFile, psdOpts, true);
+                break;
+            default:
+                doc.saveAs(newFile);
+        }
+
+        return { name: originalFile.name, before: beforeProfile, after: doc.colorProfileName, saved: newFile.fsName };
+    } catch (e) {
+        return { name: doc.name, error: e.toString() };
+    }
+}
+
+function main() {
+    var targets = [];
+    if (app.documents.length > 0) {
+        for (var i = 0; i < app.documents.length; i++) targets.push(app.documents[i]);
+    } else {
+        var files = File.openDialog("Select image(s) to convert to GRACoL2013", "", true);
+        if (!files) return;
+        for (var j = 0; j < files.length; j++) targets.push(app.open(files[j]));
+    }
+
+    var report = [];
+    for (var k = 0; k < targets.length; k++) {
+        app.activeDocument = targets[k];
+        report.push(convertDoc(targets[k]));
+    }
+
+    var msg = "GRACoL2013 conversion complete:\\n\\n";
+    for (var m = 0; m < report.length; m++) {
+        var r = report[m];
+        msg += r.error
+            ? (r.name + " — FAILED: " + r.error + "\\n")
+            : (r.name + "\\n   " + r.before + "  ->  " + r.after + "\\n   saved: " + r.saved + "\\n");
+    }
+    alert(msg);
+}
+
+main();
+`;
+
+// ============ UI ============
+
+const results = document.getElementById('results');
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const clearBtn = document.getElementById('clearBtn');
+
+function fmtBytes(n){
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1024/1024).toFixed(2) + ' MB';
+}
+
+function cardShell({ filename, format, isExample, thumbUrl, formatShort }){
+  const card = document.createElement('div');
+  card.className = 'card';
+  const id = 'c' + Math.random().toString(36).slice(2,9);
+  card.innerHTML = `
+    <div class="card-stripe" data-stripe></div>
+    <div class="card-body" data-body>
+      <div class="card-top">
+        ${thumbUrl ? `<img class="thumb" src="${thumbUrl}" alt="">` : `<div class="thumb-placeholder">${escapeHtml(formatShort||'?')}</div>`}
+        <div class="filename" title="${escapeHtml(filename)}">${escapeHtml(filename)}</div>
+        ${isExample ? '<span class="example-tag">Example</span>' : ''}
+        <button class="remove-btn" type="button" aria-label="Remove">&times;</button>
+      </div>
+      <div data-content></div>
+    </div>
+  `;
+  card.querySelector('.remove-btn').addEventListener('click', () => card.remove());
+  return card;
+}
+
+function renderProfileContent(card, info){
+  const stripe = card.querySelector('[data-stripe]');
+  const content = card.querySelector('[data-content]');
+  stripe.classList.add(info.structureClass);
+
+  const tagChipsHtml = info.tagList.map(sig => {
+    const cls = info.lutTagsPresent.includes(sig) ? 'hi-lut' : (info.matrixTagsPresent.includes(sig) ? 'hi' : '');
+    return `<span class="tag-chip ${cls}">${escapeHtml(sig)}</span>`;
+  }).join('');
+
+  const gracol = checkGracolWorkflow(info);
+
+  content.innerHTML = `
+    <div class="readout-name">${info.name ? escapeHtml(info.name) : '<em>Unnamed profile</em>'}</div>
+    ${gracolBannerHtml(gracol)}
+    <div class="badge-row">
+      <span class="structure-badge ${info.structureClass}">${info.structure}</span>
+      <span class="structure-note">${info.structureNote}</span>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="meta-label">Class</div><div class="meta-value">${info.className} <span class="sig">(${escapeHtml(info.deviceClass || '—')})</span></div></div>
+      <div class="meta-item"><div class="meta-label">Color space</div><div class="meta-value">${escapeHtml(info.colorSpace || '—')} &rarr; ${escapeHtml(info.pcs || '—')}</div></div>
+      <div class="meta-item"><div class="meta-label">ICC version</div><div class="meta-value">${info.version}</div></div>
+      <div class="meta-item"><div class="meta-label">Profile size</div><div class="meta-value">${fmtBytes(info.size)}</div></div>
+    </div>
+    <details class="tags">
+      <summary><span class="chev">&#9656;</span> ${info.tagList.length} tags in table</summary>
+      <div class="tag-chips">${tagChipsHtml}</div>
+    </details>
+  `;
+}
+
+function renderUntagged(card, note, options){
+  const stripe = card.querySelector('[data-stripe]');
+  const content = card.querySelector('[data-content]');
+  stripe.classList.add('warn');
+  const showGracol = options && options.gracolFail;
+  const banner = showGracol ? gracolBannerHtml({ status:'fail', label:'No profile',
+    message:"No embedded profile to check — a GRACoL2013 G7 workflow can't verify color without one before plate." }) : '';
+  content.innerHTML = `
+    <div class="readout-name untagged">No embedded ICC profile found</div>
+    ${banner}
+    <div class="error-text">${note}</div>
+  `;
+}
+
+function renderError(card, message){
+  const stripe = card.querySelector('[data-stripe]');
+  const content = card.querySelector('[data-content]');
+  stripe.classList.add('warn');
+  content.innerHTML = `
+    <div class="readout-name untagged">Couldn't read this file</div>
+    <div class="error-text">${escapeHtml(message)}</div>
+  `;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function handleFile(file){
+  const isImgType = /\.(jpe?g|png)$/i.test(file.name);
+  let thumbUrl = null;
+  if (isImgType) { try { thumbUrl = URL.createObjectURL(file); } catch(e){} }
+
+  const card = cardShell({ filename: file.name, thumbUrl, formatShort: (file.name.split('.').pop()||'?').slice(0,4).toUpperCase() });
+  results.prepend(card);
+
+  try {
+    const buf = await file.arrayBuffer();
+    const { profile, format, unsupported } = await extractEmbeddedProfile(buf);
+    if (unsupported) {
+      renderUntagged(card, `${format} isn't parsed by this tool yet — try exporting a JPEG, PNG, TIFF, or PSD copy.`);
+      return;
+    }
+    if (!profile) {
+      renderUntagged(card, `This ${format} has no embedded ICC profile — color will be interpreted using whatever default the app or RIP assumes.`, { gracolFail: true });
+      return;
+    }
+    const info = parseICCProfile(profile);
+    renderProfileContent(card, info);
+  } catch (e) {
+    renderError(card, e.message || 'Unexpected error while parsing this file.');
+  }
+}
+
+function handleFiles(fileList){
+  const exampleTags = document.querySelectorAll('.example-tag');
+  Array.from(fileList).forEach(f => handleFile(f));
+}
+
+['dragenter','dragover'].forEach(evt => dropzone.addEventListener(evt, e => {
+  e.preventDefault(); dropzone.classList.add('drag');
+}));
+['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, e => {
+  e.preventDefault(); dropzone.classList.remove('drag');
+}));
+dropzone.addEventListener('drop', e => {
+  if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+});
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) handleFiles(fileInput.files);
+  fileInput.value = '';
+});
+clearBtn.addEventListener('click', () => { results.innerHTML = ''; });
+
+const gracolToggle = document.getElementById('gracolToggle');
+gracolToggle.addEventListener('change', () => {
+  document.body.classList.toggle('gracol-on', gracolToggle.checked);
+});
+
+const scriptTextarea = document.getElementById('scriptText');
+scriptTextarea.value = PS_SCRIPT;
+
+const copyScriptBtn = document.getElementById('copyScriptBtn');
+copyScriptBtn.addEventListener('click', async () => {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(PS_SCRIPT);
+    copied = true;
+  } catch (e) {
+    scriptTextarea.focus();
+    scriptTextarea.select();
+    try { copied = document.execCommand('copy'); } catch (e2) { copied = false; }
+  }
+  copyScriptBtn.textContent = copied ? 'Copied ✓' : 'Select all below & copy';
+  copyScriptBtn.classList.toggle('copied', copied);
+  setTimeout(() => {
+    copyScriptBtn.textContent = 'Copy script';
+    copyScriptBtn.classList.remove('copied');
+  }, 2200);
+});
+
+// ---------- Seed with example readouts so the page shows real output at rest ----------
+function seedExample(filename, info){
+  const card = cardShell({ filename, isExample: true, formatShort: filename.split('.').pop().toUpperCase() });
+  results.appendChild(card);
+  renderProfileContent(card, info);
+}
+
+seedExample('cover_4c.tif', {
+  name: 'GRACoL2013_CRPC6', size: 129844, version: '2.4.0',
+  deviceClass: 'prtr', className: 'Output', colorSpace: 'CMYK', pcs: 'Lab',
+  structure: 'LUT-based', structureClass: 'lut',
+  structureNote: 'Built from 6 sampled tables — typical of CMYK/output profiles.',
+  tagList: ['desc','cprt','wtpt','bkpt','clrt','A2B1','A2B0','A2B2','B2A1','B2A0','B2A2','gamt','arts','meta'],
+  lutTagsPresent: ['A2B1','A2B0','A2B2','B2A1','B2A0','B2A2'], matrixTagsPresent: []
+});
+seedExample('proof_fogra39.tif', {
+  name: 'FOGRA39L Coated', size: 121368, version: '2.2.0',
+  deviceClass: 'prtr', className: 'Output', colorSpace: 'CMYK', pcs: 'Lab',
+  structure: 'LUT-based', structureClass: 'lut',
+  structureNote: 'Built from 6 sampled tables — typical of CMYK/output profiles.',
+  tagList: ['desc','cprt','wtpt','bkpt','clrt','A2B1','A2B0','A2B2','B2A1','B2A0','B2A2','gamt','arts','meta','dscm','dmnd','dmdd'],
+  lutTagsPresent: ['A2B1','A2B0','A2B2','B2A1','B2A0','B2A2'], matrixTagsPresent: []
+});
+seedExample('hero_shot.jpg', {
+  name: 'sRGB IEC61966-2.1', size: 3268, version: '2.2.0',
+  deviceClass: 'mntr', className: 'Display', colorSpace: 'RGB', pcs: 'XYZ',
+  structure: 'Matrix / TRC', structureClass: 'matrix',
+  structureNote: '3×3 matrix + tone curves — typical of RGB working-space and display profiles.',
+  tagList: ['desc','cprt','dmnd','dmdd','tech','vued','view','lumi','meas','wtpt','bkpt','rXYZ','gXYZ','bXYZ','rTRC','gTRC','bTRC','arts'],
+  lutTagsPresent: [], matrixTagsPresent: ['rXYZ','gXYZ','bXYZ','rTRC','gTRC','bTRC']
+});
+</script>
+
+<section style="--bh:162;--mbh:555;background-color:rgb(255, 255, 255)"><div class="canvas"><div class="el social" style="--t:80;--l:1058;--w:124;--h:20;--mt:199;--ml:0;--mw:108;--mh:20;--r:0;--mr:0;z-index:1"><a href="https://www.linkedin.com/in/resprague/" target="_blank" rel="noopener" aria-label="linkedin"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.20156 21H1.84688V6.97969H6.20156V21ZM4.02187 5.06719C2.62969 5.06719 1.5 3.91406 1.5 2.52187C1.5 1.85303 1.7657 1.21158 2.23864 0.73864C2.71158 0.265697 3.35303 0 4.02187 0C4.69072 0 5.33217 0.265697 5.80511 0.73864C6.27805 1.21158 6.54375 1.85303 6.54375 2.52187C6.54375 3.91406 5.41406 5.06719 4.02187 5.06719ZM22.4953 21H18.15V14.175C18.15 12.5484 18.1172 10.4625 15.8859 10.4625C13.6219 10.4625 13.275 12.2297 13.275 14.0578V21H8.925V6.97969H13.1016V8.89219H13.1625C13.7438 7.79062 15.1641 6.62812 17.2828 6.62812C21.6891 6.62812 22.5 9.52969 22.5 13.2984V21H22.4953Z" fill="currentColor"></path>
+</svg>
+</a><a href="https://www.instagram.com/rwright402/" target="_blank" rel="noopener" aria-label="instagram"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M12.0027 5.84808C8.59743 5.84808 5.85075 8.59477 5.85075 12C5.85075 15.4053 8.59743 18.1519 12.0027 18.1519C15.4079 18.1519 18.1546 15.4053 18.1546 12C18.1546 8.59477 15.4079 5.84808 12.0027 5.84808ZM12.0027 15.9996C9.80212 15.9996 8.00312 14.2059 8.00312 12C8.00312 9.7941 9.79677 8.00046 12.0027 8.00046C14.2086 8.00046 16.0022 9.7941 16.0022 12C16.0022 14.2059 14.2032 15.9996 12.0027 15.9996ZM19.8412 5.59644C19.8412 6.39421 19.1987 7.03135 18.4062 7.03135C17.6085 7.03135 16.9713 6.38885 16.9713 5.59644C16.9713 4.80402 17.6138 4.16153 18.4062 4.16153C19.1987 4.16153 19.8412 4.80402 19.8412 5.59644ZM23.9157 7.05277C23.8247 5.13063 23.3856 3.42801 21.9775 2.02522C20.5747 0.622429 18.8721 0.183388 16.9499 0.0870135C14.9689 -0.0254238 9.03112 -0.0254238 7.05008 0.0870135C5.1333 0.178034 3.43068 0.617075 2.02253 2.01986C0.614389 3.42265 0.180703 5.12527 0.0843279 7.04742C-0.0281093 9.02845 -0.0281093 14.9662 0.0843279 16.9472C0.175349 18.8694 0.614389 20.572 2.02253 21.9748C3.43068 23.3776 5.12794 23.8166 7.05008 23.913C9.03112 24.0254 14.9689 24.0254 16.9499 23.913C18.8721 23.822 20.5747 23.3829 21.9775 21.9748C23.3803 20.572 23.8193 18.8694 23.9157 16.9472C24.0281 14.9662 24.0281 9.03381 23.9157 7.05277ZM21.3564 19.0728C20.9388 20.1223 20.1303 20.9307 19.0755 21.3537C17.496 21.9802 13.7481 21.8356 12.0027 21.8356C10.2572 21.8356 6.50396 21.9748 4.92984 21.3537C3.88042 20.9361 3.07195 20.1276 2.64897 19.0728C2.02253 17.4934 2.16709 13.7455 2.16709 12C2.16709 10.2546 2.02789 6.50129 2.64897 4.92717C3.06659 3.87776 3.87507 3.06928 4.92984 2.6463C6.50931 2.01986 10.2572 2.16443 12.0027 2.16443C13.7481 2.16443 17.5014 2.02522 19.0755 2.6463C20.1249 3.06392 20.9334 3.8724 21.3564 4.92717C21.9828 6.50665 21.8383 10.2546 21.8383 12C21.8383 13.7455 21.9828 17.4987 21.3564 19.0728Z" fill="currentColor"></path>
+</svg>
+</a></div><div class="el pic" style="--t:49;--l:57;--w:137;--h:62;--mt:235;--ml:0;--mw:328;--mh:320;--r:0;--mr:0;z-index:2"><img src="images/rwlogo-m2W8ZNWVzNToWGnE.jpg" alt="" loading="lazy"></div></div></section>
+<script src="site.js"></script>
+</body>
+</html>
