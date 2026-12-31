@@ -68,3 +68,6 @@ section{background-size:cover;background-position:center}
 .article p,.article ul,.article ol,.article figure{margin:0 0 20px}.article ul,.article ol{padding-left:1.4em}.article li{margin-bottom:8px}
 .article h2{font-size:26px;line-height:1.25;margin:34px 0 14px}.article figcaption{font-size:14px;color:#555}.article a{color:#7634bf}
 .article .after{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:40px;padding-top:20px;border-top:1px solid #ddd;font-size:16px}
+.article .after{align-items:center;justify-content:center}.article .after .btn{padding:10px 24px;border:1px solid #7634bf;border-radius:999px;text-decoration:none}.article .after .btn:first-child{margin-right:auto}.article .after .next{margin-left:auto;background:#7634bf;color:#fff}
+@media(max-width:600px){.article .after a:not(.btn){order:3;flex-basis:100%;text-align:center}}
+.article .after.top{margin:0 0 28px;padding:0 0 20px;border-top:0;border-bottom:1px solid #ddd}
